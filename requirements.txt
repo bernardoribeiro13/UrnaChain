@@ -1,0 +1,3 @@
+cryptography>=42
+# Opcional, só para os gráficos de experimentos.py:
+# matplotlib

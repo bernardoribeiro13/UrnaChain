@@ -1,0 +1,11 @@
+grupo,cenario,mesarios,latencia_ms,fora_do_ar,janela_s,blocos,tempo_medio_bloco_s,latencia_voto_s,latencia_voto_max_s,slots_perdidos,reorgs,votos_enviados,votos_confirmados,votos_por_min,primeiro_bloco_s,ultimo_bloco_s
+latencia,base,3,0,0,60,20,3.0,1.59,2.98,0,0,25,25,25.0,2.8,59.8
+falhas,base,3,0,0,60,20,3.0,1.59,2.98,0,0,25,25,25.0,2.8,59.8
+mesarios,base,3,0,0,60,20,3.0,1.59,2.98,0,0,25,25,25.0,2.8,59.8
+latencia,latencia_500,3,500,0,60,20,3.0,2.58,3.95,0,0,25,25,25.0,1.9,58.9
+latencia,latencia_1000,3,1000,0,60,20,3.0,3.57,4.97,0,0,25,25,25.0,1.4,58.4
+latencia,latencia_2000,3,2000,0,60,15,3.86,6.24,9.44,5,0,25,25,25.0,3.4,57.4
+falhas,fora_1,3,0,1,60,13,4.5,2.53,5.96,7,0,25,25,25.0,2.8,56.8
+falhas,fora_2,3,0,2,60,6,9.0,4.59,8.67,14,0,25,25,25.0,8.7,53.7
+mesarios,mesarios_5,5,0,0,60,20,3.0,1.52,2.91,0,0,25,25,25.0,2.7,59.7
+mesarios,mesarios_7,7,0,0,60,20,3.0,1.55,2.99,0,0,25,25,25.0,2.4,59.4

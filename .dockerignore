@@ -1,0 +1,7 @@
+data
+resultados
+tests
+docs
+**/__pycache__
+PROMPT_*.md
+.git

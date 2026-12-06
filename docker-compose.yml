@@ -1,0 +1,54 @@
+# Rede da UrnaChain: 3 mesários + 5 eleitores-bot.
+# O nó do usuário roda fora do Docker:  python main.py --name SeuNome --docker
+#
+# Cada serviço se anuncia como http://<serviço>:8000 e tem como vizinhos os outros
+# serviços e o computador do usuário (host.docker.internal:8000).
+# As portas ficam presas a 127.0.0.1: só este computador abre os painéis.
+
+x-no: &no
+  build: .
+  image: urnachain
+  volumes:
+    - ./data:/app/data          # genesis.json e chaves compartilhados
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  environment:
+    # No container o navegador chega pelo gateway do Docker, não por 127.0.0.1.
+    URNACHAIN_CARTEIRA_ABERTA: "1"
+  restart: unless-stopped
+
+x-vizinhos: &todos "http://mesario-1:8000,http://mesario-2:8000,http://mesario-3:8000,http://bot-fiel-a:8000,http://bot-fiel-b:8000,http://bot-indeciso:8000,http://bot-atrasado:8000,http://bot-apressado:8000,http://host.docker.internal:8000"
+
+services:
+  mesario-1:
+    <<: *no
+    command: ["--name", "mesario-1", "--role", "mesario", "--advertise", "http://mesario-1:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8001:8000"]
+  mesario-2:
+    <<: *no
+    command: ["--name", "mesario-2", "--role", "mesario", "--advertise", "http://mesario-2:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8002:8000"]
+  mesario-3:
+    <<: *no
+    command: ["--name", "mesario-3", "--role", "mesario", "--advertise", "http://mesario-3:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8003:8000"]
+  bot-fiel-a:
+    <<: *no
+    command: ["--name", "Ana Fiel", "--role", "bot", "--perfil", "fiel_A", "--advertise", "http://bot-fiel-a:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8004:8000"]
+  bot-fiel-b:
+    <<: *no
+    command: ["--name", "Bruno Fiel", "--role", "bot", "--perfil", "fiel_B", "--advertise", "http://bot-fiel-b:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8005:8000"]
+  bot-indeciso:
+    <<: *no
+    command: ["--name", "Iara Indecisa", "--role", "bot", "--perfil", "indeciso", "--advertise", "http://bot-indeciso:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8006:8000"]
+  bot-atrasado:
+    <<: *no
+    command: ["--name", "Tadeu Atrasado", "--role", "bot", "--perfil", "atrasado", "--advertise", "http://bot-atrasado:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8007:8000"]
+  bot-apressado:
+    <<: *no
+    command: ["--name", "Alice Apressada", "--role", "bot", "--perfil", "apressado", "--advertise", "http://bot-apressado:8000", "--peers", *todos]
+    ports: ["127.0.0.1:8008:8000"]

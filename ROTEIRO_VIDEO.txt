@@ -1,0 +1,254 @@
+=====================================================================
+ URNACHAIN - ROTEIRO DO VIDEO (9 minutos, 3 pessoas, 3 min cada)
+=====================================================================
+
+ Pessoa 1 (0:00-3:00)  O que e e como funciona: blockchain e consenso Aura
+ Pessoa 2 (3:00-6:00)  A eleicao: urna, commit-reveal, eleitor malicioso, apuracao
+ Pessoa 3 (6:00-9:00)  Falhas e ataques: queda, particao, mesario malicioso, experimentos
+
+ Cada um grava a sua parte no proprio computador e depois juntamos.
+ As falas sao sugestoes: falem do seu jeito, mas mantenham o tempo.
+ Entre colchetes [ ] esta o que FAZER na tela. O resto e o que FALAR.
+
+
+---------------------------------------------------------------------
+ ANTES DE GRAVAR (todo mundo, uns 10 minutos antes)
+---------------------------------------------------------------------
+
+ 1. Siga o "Tutorial para o grupo" do README.md ate o painel abrir.
+    Use a eleicao curta no setup:
+        python setup.py --usuario SeuNome --reset --votacao 20 --revelacao 10
+    Com isso a votacao dura ~1 min e a revelacao ~30 s.
+
+ 2. Ligue a rede (simular_local.py e main.py) e deixe rodando pelo menos
+    4 MINUTOS antes de gravar. Assim ja existe historico de blocos e pelo
+    menos uma eleicao encerrada, com grafico de resultado.
+
+ 3. Abra no navegador as abas de que voce vai precisar:
+      Pessoa 1: localhost:8000
+      Pessoa 2: localhost:8000 e localhost:8004 (um bot, para comparar)
+      Pessoa 3: localhost:8001 e localhost:8002 (dois mesarios)
+                + a pasta resultados/ com os graficos experimento_*.png
+
+ 4. Deixe o computador ligado na tomada e desative a suspensao.
+    Feche notificacoes (WhatsApp, Discord). Zoom do navegador em 90%.
+
+ 5. Como gravar a tela:
+      - Windows: Win + Alt + R (Xbox Game Bar) grava a janela ativa.
+        Para mostrar o terminal e o navegador juntos, use o OBS Studio.
+      - Mac: Cmd + Shift + 5.
+      - Ou OBS Studio (gratis) em qualquer sistema.
+    Grave o audio junto (microfone do fone ja serve).
+
+ 6. Treine uma vez sem gravar. As partes 2 e 3 dependem do tempo da rede.
+
+ DICA GERAL: em qualquer momento, clicar num evento do log ("O que esta
+ acontecendo") abre a explicacao do conceito. Use isso se der um branco.
+
+
+=====================================================================
+ PESSOA 1 (0:00 - 3:00)  O QUE E E COMO FUNCIONA
+=====================================================================
+
+ [0:00 - 0:30]  Abertura
+ [Tela: o painel localhost:8000 inteiro, sem clicar em nada]
+
+   "Oi, nos somos o grupo [nomes] e este e o UrnaChain, o nosso
+    trabalho de Sistemas Distribuidos. E uma eleicao de Centro
+    Academico que roda em cima de uma blockchain. A ideia e: nao
+    existe um servidor central em quem todo mundo tem que confiar.
+    Varios computadores guardam a mesma copia dos votos e conferem
+    tudo sozinhos."
+
+ [0:30 - 1:00]  As pecas da rede
+ [Mostre rapidamente o terminal com o simular_local rodando e volte
+  ao navegador. Role ate a tabela "Vizinhos"]
+
+   "A rede tem nove nos. Tres sao mesarios: sao os servidores que
+    validam e produzem os blocos. Cinco sao eleitores automaticos, os
+    bots, e um e o meu no, onde eu voto pela urna. Esse e o lado
+    cliente. Eles conversam por HTTP e JSON. Aqui na tabela de vizinhos
+    da pra ver cada no, se esta vivo, a altura da cadeia dele e o
+    tempo de resposta. Isso e medido por um heartbeat a cada 2
+    segundos: se um no nao responde 3 vezes, ele e marcado como caido."
+
+ [1:00 - 1:50]  O consenso Aura (o mecanismo escolhido)
+ [Role ate "Rodizio dos mesarios". Aponte o slot atual e a sequencia
+  M1, M2, M3. Clique no "?" da secao, leia por 2 segundos e feche]
+
+   "O mecanismo que a gente escolheu e o consenso PoA, Prova de
+    Autoridade, no modelo Authority Round, ou Aura. A blockchain e
+    permissionada: so os mesarios cadastrados no inicio podem criar
+    blocos. O tempo e dividido em slots de 3 segundos e cada slot tem
+    um dono: o mesario 1, depois o 2, depois o 3, e volta. Todo no faz
+    a mesma conta, entao todos sabem de quem e a vez sem precisar
+    perguntar. Verde e quando o mesario produziu o bloco. Vermelho e
+    quando ele perdeu a vez, e a Pessoa 3 vai mostrar isso. E por
+    isso que se chama rodizio: e como uma ficha que passa de mao em
+    mao a cada 3 segundos."
+
+ [1:50 - 2:40]  Dentro de um bloco
+ [Na faixa "Blockchain", clique num bloco que tenha "tx" (transacoes).
+  Mostre hash, prev e assinatura. Clique em "Recalcular SHA-256 no
+  navegador" e mostre os dois sinais verdes]
+
+   "Cada bloco guarda o hash do bloco anterior, aqui no campo prev.
+    Isso e o que forma a corrente: se alguem mudar um voto antigo,
+    o hash muda e quebra todos os blocos seguintes. Tem tambem a
+    assinatura digital do mesario que produziu o bloco, que prova
+    quem foi. E aqui eu peco para o proprio navegador recalcular o
+    SHA-256: deu igual, entao o bloco nao foi alterado. Ninguem
+    precisa confiar no servidor, da pra conferir."
+
+ [2:40 - 3:00]  Passagem
+ [Feche o modal. Role ate o log de eventos e clique num
+  "bloco_recebido" para mostrar a explicacao]
+
+   "Tudo que acontece aparece aqui no log, e clicando a gente ve a
+    explicacao do conceito. Agora a [Pessoa 2] vai mostrar uma
+    eleicao funcionando."
+
+
+=====================================================================
+ PESSOA 2 (3:00 - 6:00)  A ELEICAO
+=====================================================================
+
+ Atencao: a eleicao curta leva ~1:30 do inicio ao resultado. Siga a
+ ordem: CRIE A ELEICAO LOGO NO COMECO, porque o resultado sai enquanto
+ voce explica o resto.
+
+ [0:00 - 0:25]  Criar a eleicao
+ [Em "Eleicoes", abra "+ Criar eleicao". Titulo: "Eleicao do CA 2026".
+  Chapa 1: "Chapa Byte" 13. Chapa 2: "Chapa Kernel" 45. Clique em criar]
+
+   "Qualquer eleitor cadastrado pode criar uma eleicao. Sempre sao
+    duas chapas, com nome e numero. Quando eu clico em criar, isso
+    vira uma transacao assinada com a minha chave. Ela so vale quando
+    um mesario coloca ela num bloco, e olha ela aparecendo agora."
+ [Espere a eleicao aparecer como "votacao"]
+
+ [0:25 - 1:05]  Votar na urna
+ [Na urna, selecione a eleicao nova. Digite 9 9 e mostre "VOTO NULO".
+  Aperte CORRIGE. Digite 1 3, mostre "Chapa Byte", aperte CONFIRMA]
+
+   "Essa e a nossa urna. Se eu digito um numero que nao existe,
+    aparece voto nulo. Vou corrigir e votar na 13, Chapa Byte.
+    Confirmo... E aqui esta o comprovante: primeiro na mempool, que e
+    a sala de espera, e agora confirmado no bloco numero tal. A urna
+    travou: cada eleitor vota uma vez so."
+
+ [1:05 - 1:45]  Por que o voto e secreto (commit-reveal)
+ [Clique no "?" da urna e mostre a formula. Feche. Aponte na lista
+  de eleicoes "X votaram" e a nota de resultado oculto]
+
+   "O mais importante: o meu voto nao foi pra rede. Foi so um hash,
+    o compromisso, que mistura a minha escolha com um segredo
+    aleatorio e o meu endereco. Ninguem, nem os mesarios, sabe em
+    quem eu votei. Por isso, durante a votacao, a tela mostra quantos
+    votaram mas nao o placar. Isso evita que um resultado parcial
+    influencie quem ainda vai votar. E isso se chama commit-reveal."
+
+ [1:45 - 2:15]  Eleitor malicioso
+ [Role ate "Painel de demonstracao" > "Eleitor malicioso".
+  Clique em "Votar duas vezes" e mostre a lista de respostas.
+  Clique em "Votar fora do prazo" e mostre de novo]
+
+   "E se eu tentar trapacear? Votar duas vezes: todos os oito nos
+    recusam, 'voto duplo'. Votar numa eleicao que ja fechou: recusado,
+    'fora da fase de votacao'. Cada no confere as regras sozinho, entao
+    nao adianta enganar so um."
+
+ [2:15 - 2:40]  Revelacao (se a eleicao ja estiver em "revelacao")
+ [Se a eleicao estiver em "revelacao", clique em "Revelar escolha
+  diferente" e mostre a recusa. Se ainda estiver em votacao, pule]
+
+   "Quando a votacao fecha, comeca a revelacao: o meu no publica
+    sozinho a escolha e o segredo, e todo mundo confere se bate com o
+    hash. Se eu tentar revelar outro numero, nao bate, e recusado."
+
+ [2:40 - 3:00]  Resultado
+ [Mostre o grafico de uma eleicao encerrada (a sua, se ja terminou,
+  ou a mais recente). Troque para a aba localhost:8004 e mostre o
+  mesmo resultado]
+
+   "No fim, cada no conta os votos sozinho a partir da propria copia
+    da cadeia: chapas, brancos, nulos e quem nao revelou. E olhando o
+    painel de outro no, o resultado e identico. Agora a [Pessoa 3]
+    vai mostrar o que acontece quando as coisas dao errado."
+
+
+=====================================================================
+ PESSOA 3 (6:00 - 9:00)  FALHAS E ATAQUES
+=====================================================================
+
+ Use duas abas: A = localhost:8001 (mesario-1), B = localhost:8002
+ (mesario-2). Se der, ponha as duas janelas lado a lado.
+
+ [0:00 - 0:50]  Queda de um mesario
+ [Na aba B, em "Painel de demonstracao", clique em "Pausar este no".
+  Va para a aba A e espere uns 10 s: aparecem "vizinho_caiu" e
+  "slot_perdido", e um slot do M2 fica vermelho no rodizio.
+  Volte para B, clique em "Retomar". Mostre "sync" no log de B]
+
+   "Primeiro, uma falha por parada: vou desligar o mesario 2. Os
+    outros percebem pelo heartbeat: depois de 3 tentativas sem
+    resposta, ele e marcado como caido. Quando chega a vez dele, o
+    slot fica vazio, aqui em vermelho, mas a rede nao para: o proximo
+    mesario segue. Agora eu religo... e ele baixa os blocos que perdeu.
+    Isso e a sincronizacao."
+
+ [0:50 - 1:40]  Particao da rede e reorganizacao
+ [Na aba A, clique em "Isolar de todos". Espere ~20 s mostrando que a
+  altura de A cresce devagar (so na vez dele). Clique em "Desfazer
+  particao". Mostre o evento "reorg" no log de A e clique nele]
+
+   "Agora uma particao: o mesario 1 perde a conexao com todo mundo.
+    Ele continua produzindo sozinho, mas so na vez dele. Do outro
+    lado, os outros dois produzem mais rapido. Surgem dois ramos da
+    cadeia. Quando a rede volta... evento reorg: o mesario 1 ve que o
+    outro ramo e mais longo, troca de ramo, e as transacoes que
+    estavam so no ramo dele voltam para a fila. A regra e: vale a
+    cadeia mais longa. Por isso o Aura nao tem finalidade imediata."
+
+ [1:40 - 2:25]  Mesario malicioso
+ [Na aba A, clique em "Propor bloco fora da vez" e mostre as recusas.
+  Clique em "Equivocar na proxima vez". Espere ate 9 s: aparece
+  "equivocacao" e o slot fica amarelo. Clique no evento e mostre as
+  duas provas]
+
+   "E se um mesario for desonesto? Tentar produzir fora da vez: todos
+    recusam. Assinar dois blocos diferentes para o mesmo slot, a
+    equivocacao: os nos guardam as duas assinaturas como prova e
+    marcam o mesario como suspeito. E na censura, se um mesario ignorar
+    os votos de alguem, os outros mesarios incluem na vez deles. E ele
+    nem consegue censurar por chapa, porque so ve o hash."
+
+ [2:25 - 2:50]  Experimentos
+ [Abra resultados/experimento_latencia.png e experimento_falhas.png]
+
+   "Por fim, medimos como os parametros afetam desempenho. Com mais
+    latencia de rede, a confirmacao do voto demora mais, e acima de
+    um certo ponto aparecem slots perdidos. Com mesarios fora do ar, o
+    tempo entre blocos sobe de 3 para 4,5 e 9 segundos, mas nenhum
+    voto se perde."
+ (Ajuste os numeros ao que estiver no seu experimentos.csv.)
+
+ [2:50 - 3:00]  Fechamento
+   "As limitacoes e trabalhos futuros, como sigilo total do voto
+    depois da revelacao, estao no relatorio. Obrigado!"
+
+
+---------------------------------------------------------------------
+ SE ALGO DER ERRADO NA GRAVACAO
+---------------------------------------------------------------------
+
+ - Nenhuma eleicao em votacao: crie uma (Pessoa 2, passo 1).
+ - "Votar duas vezes" diz para votar primeiro: vote na urna, espere o
+   comprovante dizer "confirmado no bloco" e tente de novo.
+ - "Votar fora do prazo" diz que nao ha eleicao terminada: deixe a rede
+   rodar mais uns minutos antes de gravar.
+ - "Revelar escolha diferente" so funciona durante a revelacao de uma
+   eleicao em que VOCE votou. Se perder a janela, pule: nao e essencial.
+ - Rede travada ou estranha: Ctrl+C nos dois terminais, rode de novo o
+   setup com --reset e ligue tudo (passo 6 do tutorial).
+ - Errou a fala: nao pare. Respire, repita a frase e corte depois.

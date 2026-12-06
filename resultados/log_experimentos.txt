@@ -1,0 +1,29 @@
+
+== base: 3 mesários, latência 0 ms, 0 fora do ar
+    {'cenario': 'base', 'mesarios': 3, 'latencia_ms': 0, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 20, 'tempo_medio_bloco_s': 3.0, 'latencia_voto_s': 1.59, 'latencia_voto_max_s': 2.98, 'slots_perdidos': 0, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 2.8, 'ultimo_bloco_s': 59.8}
+
+== latencia_500: 3 mesários, latência 500 ms, 0 fora do ar
+    {'cenario': 'latencia_500', 'mesarios': 3, 'latencia_ms': 500, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 20, 'tempo_medio_bloco_s': 3.0, 'latencia_voto_s': 2.58, 'latencia_voto_max_s': 3.95, 'slots_perdidos': 0, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 1.9, 'ultimo_bloco_s': 58.9}
+
+== latencia_1000: 3 mesários, latência 1000 ms, 0 fora do ar
+    {'cenario': 'latencia_1000', 'mesarios': 3, 'latencia_ms': 1000, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 20, 'tempo_medio_bloco_s': 3.0, 'latencia_voto_s': 3.57, 'latencia_voto_max_s': 4.97, 'slots_perdidos': 0, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 1.4, 'ultimo_bloco_s': 58.4}
+
+== latencia_2000: 3 mesários, latência 2000 ms, 0 fora do ar
+    {'cenario': 'latencia_2000', 'mesarios': 3, 'latencia_ms': 2000, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 15, 'tempo_medio_bloco_s': 3.86, 'latencia_voto_s': 6.24, 'latencia_voto_max_s': 9.44, 'slots_perdidos': 5, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 3.4, 'ultimo_bloco_s': 57.4}
+
+== fora_1: 3 mesários, latência 0 ms, 1 fora do ar
+    {'cenario': 'fora_1', 'mesarios': 3, 'latencia_ms': 0, 'fora_do_ar': 1, 'janela_s': 60, 'blocos': 13, 'tempo_medio_bloco_s': 4.5, 'latencia_voto_s': 2.53, 'latencia_voto_max_s': 5.96, 'slots_perdidos': 7, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 2.8, 'ultimo_bloco_s': 56.8}
+
+== fora_2: 3 mesários, latência 0 ms, 2 fora do ar
+    {'cenario': 'fora_2', 'mesarios': 3, 'latencia_ms': 0, 'fora_do_ar': 2, 'janela_s': 60, 'blocos': 6, 'tempo_medio_bloco_s': 9.0, 'latencia_voto_s': 4.59, 'latencia_voto_max_s': 8.67, 'slots_perdidos': 14, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 8.7, 'ultimo_bloco_s': 53.7}
+
+== mesarios_5: 5 mesários, latência 0 ms, 0 fora do ar
+    {'cenario': 'mesarios_5', 'mesarios': 5, 'latencia_ms': 0, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 20, 'tempo_medio_bloco_s': 3.0, 'latencia_voto_s': 1.52, 'latencia_voto_max_s': 2.91, 'slots_perdidos': 0, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 2.7, 'ultimo_bloco_s': 59.7}
+
+== mesarios_7: 7 mesários, latência 0 ms, 0 fora do ar
+    {'cenario': 'mesarios_7', 'mesarios': 7, 'latencia_ms': 0, 'fora_do_ar': 0, 'janela_s': 60, 'blocos': 20, 'tempo_medio_bloco_s': 3.0, 'latencia_voto_s': 1.55, 'latencia_voto_max_s': 2.99, 'slots_perdidos': 0, 'reorgs': 0, 'votos_enviados': 25, 'votos_confirmados': 25, 'votos_por_min': 25.0, 'primeiro_bloco_s': 2.4, 'ultimo_bloco_s': 59.4}
+
+CSV: resultados\experimentos.csv
+gráfico: resultados\experimento_latencia.png
+gráfico: resultados\experimento_falhas.png
+gráfico: resultados\experimento_mesarios.png

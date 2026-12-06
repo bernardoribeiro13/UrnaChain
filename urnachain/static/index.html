@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrnaChain</title>
+<style>
+:root {
+  --fundo: #0c1017; --card: #141a24; --card2: #1a2230; --borda: #253043;
+  --texto: #e6ebf2; --suave: #8b97a8; --fraco: #5d6878;
+  --acento: #5eead4; --acento2: #2dd4bf;
+  --chapaA: #3987e5; --chapaB: #e8823a; --branco: #9aa5b5; --nulo: #5b6575; --naorev: #3a4352;
+  --ok: #3ecf8e; --alerta: #f5b83d; --erro: #f2555a; --info: #6aa7ff;
+  --raio: 12px; --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto);
+  font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave);
+  margin: 0 0 12px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+h2 .ajuda { margin-left: auto; }
+.mono { font-family: var(--mono); }
+.suave { color: var(--suave); } .fraco { color: var(--fraco); }
+.card { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; min-width: 0; }
+
+/* Topo */
+header { position: sticky; top: 0; z-index: 5; background: rgba(12,16,23,.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--borda); padding: 10px 20px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+.marca .logo { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--acento2), #3b82f6); color: #061016; font-weight: 800; }
+.papel { font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--borda); color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }
+.papel.mesario { color: var(--alerta); border-color: #5a4720; }
+.kpi { display: flex; flex-direction: column; line-height: 1.15; }
+.kpi b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+.barra-slot { width: 90px; height: 4px; background: var(--card2); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.barra-slot i { display: block; height: 100%; background: var(--acento); }
+.aviso-pausa { background: #3a1d20; color: #ffb4b6; border: 1px solid #6b2a2f; border-radius: 8px; padding: 4px 10px; font-weight: 600; display: none; }
+
+main { padding: 18px 20px 40px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); max-width: 1600px; margin: 0 auto; }
+.c4 { grid-column: span 4; } .c5 { grid-column: span 5; } .c7 { grid-column: span 7; } .c8 { grid-column: span 8; } .c12 { grid-column: span 12; } .c6 { grid-column: span 6; } .c3 { grid-column: span 3; }
+@media (max-width: 1100px) { .c4,.c5,.c7,.c8,.c6,.c3 { grid-column: span 12; } }
+
+/* Urna */
+.urna { display: grid; grid-template-columns: 1fr 210px; gap: 14px; }
+@media (max-width: 560px) { .urna { grid-template-columns: 1fr; } }
+.tela { background: #e9efe6; color: #17201a; border-radius: 10px; padding: 14px; min-height: 230px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 0 0 0 3px #b9c4b5; }
+.tela .rot { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #536152; }
+.tela .titulo-el { font-weight: 700; font-size: 15px; }
+.digitos { display: flex; gap: 8px; }
+.digitos span { width: 42px; height: 54px; border: 2px solid #34433a; border-radius: 6px; display: grid; place-items: center; font: 700 32px var(--mono); background: #fff; }
+.digitos span.cursor { animation: pisca 1s infinite; }
+@keyframes pisca { 50% { border-color: transparent; } }
+.nome-chapa { font-size: 20px; font-weight: 700; min-height: 28px; }
+.nome-chapa.nulo { color: #a3262b; } .nome-chapa.branco { color: #2c3e33; }
+.tela .instr { margin-top: auto; font-size: 12px; color: #536152; border-top: 1px solid #c4cec0; padding-top: 6px; }
+.teclado { background: #1e252f; border-radius: 10px; padding: 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; align-content: start; }
+.teclado button { height: 40px; border: 0; border-radius: 6px; background: #2c3542; font-weight: 700; font-size: 17px; cursor: pointer; box-shadow: 0 2px 0 #10151b; }
+.teclado button:active { transform: translateY(2px); box-shadow: none; }
+.teclado .zero { grid-column: 2; }
+.teclado .acoes { grid-column: span 3; display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 4px; }
+.teclado .acoes button { font-size: 11px; height: 44px; color: #10151b; }
+.k-branco { background: #f2f4f1 !important; } .k-corrige { background: #f0a540 !important; } .k-confirma { background: #3ecf8e !important; }
+.teclado button:disabled { opacity: .35; cursor: not-allowed; }
+.comprovante { background: #0f2a20; border: 1px dashed #2f8a63; border-radius: 10px; padding: 12px; margin-top: 12px; }
+.comprovante b { color: var(--ok); }
+
+/* Componentes */
+select, input[type=text] { background: var(--card2); border: 1px solid var(--borda); border-radius: 8px; padding: 7px 10px; width: 100%; }
+input[type=text]:focus, select:focus { outline: 2px solid var(--acento2); outline-offset: -1px; }
+.btn { background: var(--card2); border: 1px solid var(--borda); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 600; }
+.btn:hover { border-color: var(--acento2); }
+.btn.prim { background: var(--acento2); color: #04201c; border-color: transparent; }
+.btn.perigo { border-color: #6b2a2f; color: #ffb4b6; }
+.btn.perigo:hover { background: #3a1d20; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.ajuda { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--borda); background: transparent; color: var(--suave); cursor: pointer; font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; padding: 0; }
+.ajuda:hover { color: var(--acento); border-color: var(--acento); }
+.selo { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 99px; font-weight: 600; }
+.selo.votacao { background: #123a2a; color: var(--ok); }
+.selo.revelacao { background: #3d3112; color: var(--alerta); }
+.selo.encerrada { background: #262d38; color: var(--suave); }
+.nota { font-size: 12px; color: var(--suave); background: var(--card2); border-left: 3px solid var(--info); padding: 8px 10px; border-radius: 0 8px 8px 0; margin: 10px 0 0; }
+.linha { display: flex; gap: 8px; align-items: center; }
+.vazio { color: var(--fraco); font-style: italic; padding: 10px 0; }
+
+/* Eleições */
+.eleicao { border: 1px solid var(--borda); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--card2); }
+.eleicao .cab { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.eleicao .t { font-weight: 700; }
+.chapas { display: flex; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+.chapa { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.chapa i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.progresso { height: 6px; background: #0f141c; border-radius: 3px; overflow: hidden; margin: 8px 0 4px; }
+.progresso i { display: block; height: 100%; border-radius: 3px; }
+.resultado { margin-top: 10px; display: grid; gap: 6px; }
+.res-linha { display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 8px; font-size: 12px; }
+.res-linha .trilho { height: 16px; background: #0f141c; border-radius: 0 4px 4px 0; position: relative; }
+.res-linha .trilho i { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; min-width: 2px; }
+.res-linha b { text-align: right; font-variant-numeric: tabular-nums; }
+.res-linha .rot { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vencedora { margin-top: 6px; font-weight: 700; color: var(--ok); }
+.form-el { display: grid; gap: 8px; grid-template-columns: 1fr 74px; margin-top: 6px; }
+.form-el .tit { grid-column: span 2; }
+
+/* Rodízio */
+.rodizio { display: grid; grid-template-columns: repeat(20, minmax(0,1fr)); gap: 4px; }
+.slot { border-radius: 6px; padding: 6px 2px; text-align: center; font-size: 11px; border: 1px solid transparent; background: var(--card2); cursor: default; }
+.slot .n { font-family: var(--mono); color: var(--fraco); font-size: 10px; }
+.slot .q { font-weight: 700; font-size: 12px; }
+.slot .ic { font-size: 13px; height: 16px; }
+.slot.produzido { background: #10301f; color: #a7f0c8; }
+.slot.perdido { background: #3a1d20; color: #ffb4b6; }
+.slot.suspeito { background: #3d3112; color: #ffd98a; }
+.slot.sem_rede { opacity: .35; }
+.slot.atual { border-color: var(--acento); box-shadow: 0 0 0 2px rgba(94,234,212,.25); }
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--suave); margin-top: 10px; }
+.legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.mesarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap: 8px; margin-top: 12px; }
+.mesario { background: var(--card2); border-radius: 8px; padding: 8px 10px; font-size: 12px; border: 1px solid var(--borda); }
+.mesario.vez { border-color: var(--acento); }
+.mesario b { font-size: 13px; }
+.mesario.suspeito { border-color: var(--alerta); }
+
+/* Blockchain */
+.cadeia { display: flex; gap: 0; overflow-x: auto; padding: 4px 2px 10px; align-items: center; }
+.bloco { flex: 0 0 auto; width: 128px; background: var(--card2); border: 1px solid var(--borda); border-radius: 10px; padding: 9px 10px; cursor: pointer; transition: transform .15s, border-color .15s; }
+.bloco:hover { transform: translateY(-2px); border-color: var(--acento2); }
+.bloco .h { font-weight: 700; font-size: 15px; }
+.bloco .hx { font-family: var(--mono); font-size: 11px; color: var(--acento); }
+.bloco .p { font-size: 11px; color: var(--suave); }
+.bloco .tx { font-size: 11px; margin-top: 4px; }
+.bloco.novo { animation: entra .6s ease-out; }
+@keyframes entra { from { transform: translateY(-10px); opacity: 0; border-color: var(--acento); } }
+.elo { flex: 0 0 18px; height: 2px; background: var(--borda); }
+
+/* Eventos */
+.eventos { max-height: 430px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.ev { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: start; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.ev:hover { background: var(--card2); border-color: var(--borda); }
+.ev .i { font-size: 15px; text-align: center; }
+.ev .m { font-size: 13px; }
+.ev .k { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--fraco); }
+.ev time { font-size: 11px; color: var(--fraco); font-family: var(--mono); }
+.ev.ruim .m { color: #ffc2c4; } .ev.atencao .m { color: #ffe2a3; } .ev.bom .m { color: #c3f5da; }
+.filtros { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+.filtros button { font-size: 11px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--borda); background: transparent; cursor: pointer; color: var(--suave); }
+.filtros button.on { background: var(--card2); color: var(--texto); border-color: var(--acento2); }
+
+/* Tabelas */
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: left; color: var(--fraco); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 4px 6px; border-bottom: 1px solid var(--borda); }
+td { padding: 5px 6px; border-bottom: 1px solid #1c2431; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.metricas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.metrica { background: var(--card2); border-radius: 8px; padding: 9px 10px; }
+.metrica b { font-size: 19px; font-variant-numeric: tabular-nums; display: block; }
+.metrica span { font-size: 11px; color: var(--suave); }
+
+/* Demonstração */
+.demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .demo { grid-template-columns: 1fr; } }
+.grupo { background: var(--card2); border: 1px solid var(--borda); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.grupo h3 { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.grupo p { margin: 0; font-size: 12px; color: var(--suave); }
+.grupo.mal { border-color: #5a2a2e; }
+.check { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; }
+input[type=range] { width: 100%; accent-color: var(--acento2); }
+.respostas { font-size: 12px; display: grid; gap: 3px; }
+.respostas div { background: #0f141c; border-radius: 6px; padding: 4px 8px; }
+.respostas .nao { color: #ffb4b6; } .respostas .sim { color: #a7f0c8; }
+
+/* Modal */
+.fundo-modal { position: fixed; inset: 0; background: rgba(3,6,10,.72); display: none; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+.fundo-modal.aberto { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--borda); border-radius: 14px; width: min(760px, 100%); max-height: 88vh; overflow-y: auto; padding: 20px 22px; }
+.modal h3 { margin: 0 0 4px; font-size: 18px; }
+.modal .fechar { float: right; }
+.modal pre { background: #0b0f15; border: 1px solid var(--borda); border-radius: 8px; padding: 10px; overflow-x: auto; font: 12px var(--mono); white-space: pre-wrap; word-break: break-all; }
+.modal .campo { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 13px; margin: 12px 0; }
+.modal .campo dt { color: var(--suave); }
+.modal .campo dd { margin: 0; font-family: var(--mono); font-size: 12px; word-break: break-all; }
+.modal p { color: #cfd6e0; }
+.modal .conceito { background: var(--card2); border-left: 3px solid var(--acento2); padding: 10px 12px; border-radius: 0 8px 8px 0; }
+.verificacao { padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-top: 8px; }
+.verificacao.ok { background: #10301f; color: #a7f0c8; } .verificacao.falha { background: #3a1d20; color: #ffb4b6; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: var(--card2); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 14px; max-width: 420px; z-index: 30; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.toast.erro { border-color: #6b2a2f; color: #ffc2c4; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca"><div class="logo">U</div>UrnaChain</div>
+  <div class="linha"><b id="nomeNo">…</b><span id="papel" class="papel">…</span></div>
+  <div class="kpi"><b id="kAltura">–</b><span>altura</span></div>
+  <div class="kpi"><b id="kSlot">–</b><span>slot atual</span><div class="barra-slot"><i id="kBarraSlot"></i></div></div>
+  <div class="kpi"><b id="kVez">–</b><span>vez de</span></div>
+  <div class="kpi"><b id="kVizinhos">–</b><span>vizinhos vivos</span></div>
+  <div class="kpi"><b id="kPonta" class="mono">–</b><span>hash da ponta</span></div>
+  <div id="avisoPausa" class="aviso-pausa">NÓ PAUSADO</div>
+  <div style="margin-left:auto" class="suave" id="conexao"></div>
+</header>
+
+<main>
+  <!-- 2. Urna -->
+  <section class="card c5">
+    <h2>🗳️ Urna <button class="ajuda" data-conceito="urna">?</button></h2>
+    <select id="selEleicao" aria-label="Eleição"></select>
+    <div style="height:10px"></div>
+    <div class="urna">
+      <div class="tela" id="tela"></div>
+      <div class="teclado" id="teclado">
+        <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+        <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+        <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+        <button data-d="0" class="zero">0</button>
+        <div class="acoes">
+          <button class="k-branco" data-a="branco">BRANCO</button>
+          <button class="k-corrige" data-a="corrige">CORRIGE</button>
+          <button class="k-confirma" data-a="confirma">CONFIRMA</button>
+        </div>
+      </div>
+    </div>
+    <div id="comprovante"></div>
+  </section>
+
+  <!-- 3. Eleições -->
+  <section class="card c7">
+    <h2>📋 Eleições <button class="ajuda" data-conceito="fases">?</button></h2>
+    <div id="eleicoes"></div>
+    <details id="detCriar" style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:600">＋ Criar eleição</summary>
+      <form id="formEleicao" class="form-el">
+        <input class="tit" type="text" name="titulo" placeholder="Título (ex.: Eleição do CA 2026)" maxlength="80" required>
+        <input type="text" name="n1" placeholder="Nome da chapa 1" maxlength="40" required>
+        <input type="text" name="d1" placeholder="Nº" maxlength="2" pattern="[0-9]{2}" required>
+        <input type="text" name="n2" placeholder="Nome da chapa 2" maxlength="40" required>
+        <input type="text" name="d2" placeholder="Nº" maxlength="2" pattern="[0-9]{2}" required>
+        <button class="btn prim tit" type="submit">Criar eleição (vira uma transação)</button>
+      </form>
+    </details>
+    <details id="detCadastro" style="margin-top:10px;display:none">
+      <summary style="cursor:pointer;font-weight:600">＋ Cadastrar eleitor (só mesário)</summary>
+      <form id="formCadastro" class="form-el">
+        <input class="tit" type="text" name="pubkey" placeholder="Chave pública do eleitor (64 hex), aparece no painel dele" maxlength="64" required>
+        <input type="text" name="nome" placeholder="Nome" maxlength="40" required>
+        <input type="text" name="matricula" placeholder="Matr." maxlength="20" required>
+        <button class="btn prim tit" type="submit">Cadastrar</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- 4. Rodízio -->
+  <section class="card c12">
+    <h2>🔁 Rodízio dos mesários (Aura) <button class="ajuda" data-conceito="aura">?</button></h2>
+    <div class="rodizio" id="rodizio"></div>
+    <div class="legenda">
+      <span style="--c:#10301f">produziu o bloco</span><span style="--c:#3a1d20">slot perdido</span>
+      <span style="--c:#3d3112">equivocação</span><span style="--c:var(--card2)">aguardando / rede parada</span>
+      <span style="--c:var(--acento)">slot atual</span>
+    </div>
+    <div class="mesarios" id="mesarios"></div>
+  </section>
+
+  <!-- 5. Blockchain -->
+  <section class="card c12">
+    <h2>⛓️ Blockchain (clique num bloco) <button class="ajuda" data-conceito="bloco">?</button></h2>
+    <div class="cadeia" id="cadeia"></div>
+  </section>
+
+  <!-- 6. Eventos -->
+  <section class="card c7">
+    <h2>📡 O que está acontecendo (clique para entender) <button class="ajuda" data-conceito="eventos">?</button></h2>
+    <div class="filtros" id="filtros">
+      <button data-f="todos" class="on">Todos</button>
+      <button data-f="consenso">Consenso</button>
+      <button data-f="eleicao">Eleição</button>
+      <button data-f="rede">Rede e falhas</button>
+      <button data-f="ataques">Ataques</button>
+    </div>
+    <div class="eventos" id="eventos"></div>
+  </section>
+
+  <!-- 7. Mempool, vizinhos, métricas -->
+  <section class="c5" style="display:grid;gap:16px;align-content:start;min-width:0">
+    <div class="card">
+      <h2>📈 Métricas <button class="ajuda" data-conceito="metricas">?</button></h2>
+      <div class="metricas" id="metricas"></div>
+    </div>
+    <div class="card">
+      <h2>🌐 Vizinhos <button class="ajuda" data-conceito="heartbeat">?</button></h2>
+      <table><thead><tr><th>Nó</th><th>Status</th><th class="num">Altura</th><th class="num">RTT</th></tr></thead><tbody id="vizinhos"></tbody></table>
+    </div>
+    <div class="card">
+      <h2>⏳ Mempool <span id="mpTotal" class="suave"></span> <button class="ajuda" data-conceito="mempool">?</button></h2>
+      <table><thead><tr><th>Tipo</th><th>De</th><th>ID</th><th class="num">Idade</th></tr></thead><tbody id="mempool"></tbody></table>
+    </div>
+  </section>
+
+  <!-- 8. Demonstração -->
+  <section class="card c12">
+    <h2>🧪 Painel de demonstração <button class="ajuda" data-conceito="demo">?</button></h2>
+    <div class="demo">
+      <div class="grupo">
+        <h3>⏸️ Falha por parada</h3>
+        <p>O nó para de responder e de produzir. Os vizinhos percebem pelo heartbeat. Ao voltar, ele se ressincroniza.</p>
+        <button class="btn" id="btnPausa">Pausar este nó</button>
+        <h3 style="margin-top:6px">🐢 Latência simulada: <span id="latValor" class="mono">0 ms</span></h3>
+        <input type="range" id="latencia" min="0" max="3000" step="100" value="0">
+        <p>Atraso em toda mensagem que este nó envia. Acima do tempo do slot, surgem forks.</p>
+      </div>
+      <div class="grupo">
+        <h3>✂️ Partição de rede</h3>
+        <p>Marque com quem este nó deixa de falar. Com mesários dos dois lados, a cadeia se divide em dois ramos.</p>
+        <div id="particao"></div>
+        <div class="linha"><button class="btn" id="btnIsolar">Isolar de todos</button><button class="btn" id="btnJuntar">Desfazer partição</button></div>
+      </div>
+      <div class="grupo mal" id="grupoMesario">
+        <h3>😈 Mesário malicioso</h3>
+        <button class="btn perigo" data-adm="fora_da_vez">Propor bloco fora da vez</button>
+        <button class="btn perigo" data-adm="equivocar">Equivocar na próxima vez</button>
+        <p><b>Censurar eleitor</b> (ignora as transações dele):</p>
+        <select id="selCensura"><option value="">ninguém</option></select>
+        <p class="nota" style="margin:0;border-left-color:var(--alerta)">Graças ao commit-reveal, o mesário não consegue censurar <b>por chapa</b>: ele só vê um hash, não em quem a pessoa votou. E os outros mesários incluem o voto na vez deles.</p>
+      </div>
+      <div class="grupo mal" id="grupoEleitor">
+        <h3>🦹 Eleitor malicioso</h3>
+        <button class="btn perigo" data-adm="voto_duplo">Votar duas vezes</button>
+        <button class="btn perigo" data-adm="fora_do_prazo">Votar fora do prazo</button>
+        <button class="btn perigo" data-adm="revelar_diferente">Revelar escolha diferente</button>
+        <p>Cada tentativa é enviada direto aos vizinhos. Veja abaixo o motivo de cada recusa.</p>
+      </div>
+    </div>
+    <div class="respostas" id="respostas" style="margin-top:12px"></div>
+  </section>
+</main>
+
+<div class="fundo-modal" id="fundoModal"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- utilidades
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const curto = (h, n = 10) => (h ? h.slice(0, n) + "…" : "–");
+const hora = (ms) => new Date(ms).toLocaleTimeString("pt-BR");
+const cache = {};
+function pintar(id, html) { if (cache[id] !== html) { cache[id] = html; $(id).innerHTML = html; } }
+function toast(msg, erro) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast" + (erro ? " erro" : "");
+  t.style.display = "block"; clearTimeout(t._t); t._t = setTimeout(() => (t.style.display = "none"), 5000);
+}
+async function post(rota, corpo) {
+  try {
+    const r = await fetch(rota, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    return await r.json();
+  } catch (e) { return { ok: false, motivo: "sem conexão com o nó" }; }
+}
+const NOME_FASE = { votacao: "votação", revelacao: "revelação", encerrada: "encerrada" };
+let S = null;
+
+// ------------------------------------------------- explicações para o grupo
+const CONCEITOS = {
+  urna: ["Como o seu voto vira uma transação",
+    `<p>Ao confirmar, o nó sorteia um <b>segredo</b> e calcula o <b>compromisso</b>:</p>
+     <pre>sha256(eleição | escolha | segredo | seu endereço)</pre>
+     <p>Só esse hash vai para a blockchain, assinado com a sua chave Ed25519. Ninguém, nem os mesários, sabe em quem você votou. O segredo fica salvo no seu computador.</p>
+     <p>Quando a votação termina, o nó envia sozinho a <b>revelação</b> (escolha + segredo). Todos conferem se o hash bate com o compromisso.</p>
+     <p class="conceito">Não dá para trocar o voto: a regra "um compromisso por eleitor por eleição" é verificada por todos os nós em cada bloco.</p>`],
+  fases: ["Fases da eleição medidas em blocos",
+    `<p>A eleição não usa relógio: usa <b>altura de bloco</b>, que é igual em todos os nós. Se ela foi criada no bloco h:</p>
+     <pre>votação:   h+1 … h+V
+revelação: h+V+1 … h+V+R
+encerrada: depois disso</pre>
+     <p>Durante a votação, o painel mostra <b>quantos</b> votaram, mas não em quem. Isso evita que um resultado parcial influencie quem ainda não votou. Na verdade nem dá para saber: só existem hashes.</p>
+     <p>A apuração é calculada por cada nó a partir do estado da cadeia. Como todos aplicam as mesmas transações na mesma ordem, todos chegam ao mesmo resultado.</p>`],
+  aura: ["Consenso PoA: Authority Round (Aura)",
+    `<p>Numa blockchain <b>permissionada</b>, só mesários listados no gênese podem criar blocos. Não há mineração: a autoridade vem da identidade (Prova de Autoridade, PoA).</p>
+     <p>O tempo é dividido em <b>slots</b> de poucos segundos. Em cada slot, só um mesário pode propor bloco:</p>
+     <pre>slot  = ⌊(agora − genesis_time) / slot_s⌋
+líder = mesarios[slot mod N]</pre>
+     <p>Todos calculam o líder do mesmo jeito, então ninguém precisa votar a cada bloco. Se o líder estiver fora do ar, o slot fica vazio e a rede segue no próximo.</p>
+     <p class="conceito">Se dois ramos surgirem, vence o mais longo. No empate, vence o de menor hash, uma regra que todo nó aplica igual.</p>`],
+  bloco: ["O que há dentro de um bloco",
+    `<p>Cada bloco aponta para o anterior pelo campo <b>prev</b>. Mudar qualquer bloco antigo muda o hash dele e quebra o elo com todos os seguintes.</p>
+     <p>O <b>hash</b> é o SHA-256 do cabeçalho (height, prev, slot, ts, proposer, txroot). O <b>txroot</b> resume as transações. A <b>assinatura</b> do mesário prova quem produziu o bloco.</p>
+     <p>Abra um bloco e use o botão de recálculo: o seu navegador refaz o SHA-256 sozinho e compara.</p>`],
+  eventos: ["Log de eventos",
+    `<p>Cada linha é algo que <b>este nó</b> viu acontecer. Nós diferentes podem ver as coisas em ordens diferentes. O consenso garante que, no fim, todos concordem sobre a cadeia.</p><p>Clique em qualquer evento para ver o conceito de Sistemas Distribuídos por trás dele.</p>`],
+  metricas: ["Métricas",
+    `<p><b>Tempo médio entre blocos</b>: deveria ficar perto do slot. Cresce quando há slots perdidos.</p>
+     <p><b>Latência do voto</b>: do momento em que este nó viu o voto até ele entrar num bloco.</p>
+     <p><b>Gossip</b>: mensagens de transação e bloco repassadas entre vizinhos.</p>`],
+  heartbeat: ["Membership e detecção de falhas",
+    `<p>A cada 2 s o nó pergunta a cada vizinho qual é a ponta da cadeia dele (<span class="mono">GET /api/tip</span>). Isso é o <b>heartbeat</b>.</p>
+     <p>Depois de <b>3 falhas seguidas</b>, o vizinho é considerado caído. Num sistema assíncrono não dá para distinguir um nó lento de um nó morto: o detector pode errar, por isso fala em "suspeita".</p>
+     <p>O heartbeat também mede o <b>RTT</b> (tempo de ida e volta) e descobre se o vizinho está à frente. Nesse caso, dispara a <b>sincronização</b>.</p>`],
+  mempool: ["Mempool",
+    `<p>A sala de espera das transações. Cada transação é validada contra o estado da ponta antes de entrar e é repassada por gossip.</p>
+     <p>Ela sai quando entra num bloco ou expira (120 s). Depois de cada bloco ou reorganização, a mempool é revalidada. Transações de blocos abandonados voltam para ela.</p>`],
+  demo: ["Controles de demonstração",
+    `<p>Simulam falhas e ataques para mostrar como a rede reage. Tudo que acontece aparece no log de eventos dos nós envolvidos. Vale abrir o painel de mais de um nó lado a lado.</p>`],
+};
+
+const EXPLICA = {
+  bloco_produzido: ["📦", "bom", "consenso", "Era a vez deste mesário no rodízio Aura. Ele juntou transações da mempool, assinou o cabeçalho com sua chave e espalhou o bloco por gossip. Ele produz mesmo sem transações, para a altura (o 'relógio' da eleição) continuar andando."],
+  bloco_recebido: ["📥", "", "consenso", "Um bloco chegou por gossip. Antes de aceitar, o nó confere: o pai é conhecido, a altura e o slot crescem, o autor é o líder daquele slot, a assinatura é válida, o txroot bate e todas as transações valem sobre o estado do pai. Depois repassa a quem ainda não tem: assim a informação se espalha como fofoca (gossip)."],
+  slot_perdido: ["⏭️", "atencao", "consenso", "O líder deste slot não produziu bloco (caiu, está pausado ou isolado). No Aura ninguém espera: no slot seguinte, o próximo mesário da lista produz. A rede tolera falhas por parada enquanto houver mesários vivos, só fica mais lenta."],
+  bloco_rejeitado: ["⛔", "ruim", "ataques", "O bloco violou alguma regra do consenso e foi descartado. Como cada nó valida tudo por conta própria, um mesário não consegue impor um bloco inválido: os outros simplesmente ignoram."],
+  tx_recebida: ["✉️", "", "eleicao", "Uma transação assinada entrou na mempool e foi repassada aos vizinhos. Ainda não vale: só vira fato quando um mesário a colocar num bloco."],
+  tx_rejeitada: ["🚫", "ruim", "ataques", "A transação foi recusada. Exemplos: voto duplo, fora da fase, revelação que não bate com o compromisso ou nonce repetido. Todo nó aplica as mesmas regras, então todos recusam pelo mesmo motivo."],
+  voto_registrado: ["🗳️", "bom", "eleicao", "Um compromisso de voto (um hash) entrou na cadeia. Ninguém sabe a escolha ainda: é a fase de commit do commit-reveal. Incluir o endereço no hash impede copiar o compromisso de outra pessoa."],
+  revelacao: ["🔓", "bom", "eleicao", "O eleitor publicou a escolha e o segredo. Todos recalculam sha256(eleição|escolha|segredo|endereço) e conferem com o compromisso guardado. O nó faz isso sozinho quando a revelação abre."],
+  eleicao_criada: ["🆕", "bom", "eleicao", "Uma eleição nasceu de uma transação. O id dela é o id da transação, e as fases são contadas a partir do bloco em que ela entrou."],
+  fase_mudou: ["🔔", "atencao", "eleicao", "A altura da cadeia passou de um limite. As fases dependem só da altura, então todos os nós mudam de fase no mesmo bloco, sem precisar sincronizar relógios."],
+  apuracao_final: ["🏁", "bom", "eleicao", "A revelação terminou. Cada nó contou os votos sozinho, a partir do próprio estado, e todos chegam ao mesmo número porque o cálculo é determinístico. Compromissos sem revelação aparecem como 'não revelados'."],
+  reorg: ["🔀", "atencao", "consenso", "Este nó estava num ramo e descobriu outro mais longo. Pela regra de escolha de fork (o mais longo; no empate, o menor hash), ele trocou de ramo. As transações do ramo abandonado voltaram para a mempool. É por isso que o Aura não tem finalidade imediata."],
+  fork: ["🌿", "atencao", "consenso", "Chegou um bloco válido que não estende a ponta atual. Agora existem dois ramos. O nó guarda os dois e segue no melhor, até um deles ficar mais longo."],
+  equivocacao: ["⚠️", "ruim", "ataques", "Um mesário assinou dois blocos diferentes para o mesmo slot. Isso é comportamento bizantino (malicioso). As duas assinaturas são uma prova: qualquer um pode conferir. Aqui só detectamos e marcamos o mesário como suspeito. Uma rede real poderia expulsá-lo."],
+  vizinho_caiu: ["🔌", "ruim", "rede", "O vizinho falhou em 3 heartbeats seguidos e foi marcado como caído. O nó para de enviar gossip para ele. Pode ser só lentidão: num sistema assíncrono não dá para ter certeza."],
+  vizinho_voltou: ["✅", "bom", "rede", "O vizinho voltou a responder ao heartbeat. Se ele estiver atrasado, vai se sincronizar."],
+  sync: ["🔄", "bom", "rede", "O nó viu que um vizinho tinha uma cadeia maior. Ele buscou a lista de hashes, achou o último bloco em comum e baixou o resto, validando bloco por bloco. É assim que um nó que caiu ou ficou isolado se atualiza."],
+  pausado: ["⏸️", "ruim", "rede", "Falha por parada (crash) simulada: o nó não responde e não produz. Os vizinhos vão perceber pelo heartbeat."],
+  retomado: ["▶️", "bom", "rede", "O nó voltou. Antes de produzir, ele sincroniza para não criar um ramo velho."],
+  particao: ["✂️", "atencao", "rede", "Partição de rede: o nó parou de falar com alguns vizinhos. Se houver mesários dos dois lados, cada lado continua produzindo e a cadeia se divide. Quando a partição acaba, todos convergem para o ramo mais longo (reorg)."],
+};
+const GRUPO_NOME = { consenso: "Consenso", eleicao: "Eleição", rede: "Rede e falhas", ataques: "Ataques" };
+
+function abrirModal(html) { $("modal").innerHTML = `<button class="btn fechar" onclick="fecharModal()">Fechar</button>` + html; $("fundoModal").classList.add("aberto"); }
+function fecharModal() { $("fundoModal").classList.remove("aberto"); }
+$("fundoModal").addEventListener("click", (e) => { if (e.target.id === "fundoModal") fecharModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharModal(); });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-conceito]");
+  if (b) { const [t, h] = CONCEITOS[b.dataset.conceito]; abrirModal(`<h3>${t}</h3>${h}`); }
+});
+
+// ---------------------------------------------------------------------- topo
+function renderTopo() {
+  $("nomeNo").textContent = S.no.nome;
+  const p = $("papel");
+  p.textContent = S.no.mesario ? "mesário" : S.no.eleitor ? "eleitor" : "não cadastrado";
+  p.className = "papel" + (S.no.mesario ? " mesario" : "");
+  $("kAltura").textContent = "#" + S.altura;
+  $("kSlot").textContent = S.slot;
+  $("kBarraSlot").style.width = Math.max(0, 100 - (S.slot_resta_ms / (S.slot_s * 1000)) * 100) + "%";
+  $("kVez").textContent = S.vez + (S.minha_vez ? " (eu)" : "");
+  const vivos = S.vizinhos.filter((v) => v.vivo).length;
+  $("kVizinhos").textContent = `${vivos}/${S.vizinhos.length}`;
+  $("kPonta").textContent = S.ponta.slice(0, 8);
+  $("avisoPausa").style.display = S.no.pausado ? "block" : "none";
+  $("selEleicao").style.display = S.no.eleitor ? "" : "none";
+  document.title = `UrnaChain · ${S.no.nome} · #${S.altura}`;
+  $("detCadastro").style.display = S.no.mesario ? "" : "none";
+  $("grupoMesario").style.display = S.no.mesario ? "" : "none";
+  $("grupoEleitor").style.display = S.no.eleitor ? "" : "none";
+}
+
+// ---------------------------------------------------------------------- urna
+const urna = { eleicao: null, digitos: "", branco: false, enviando: false };
+function eleicaoDaUrna() { return S && S.eleicoes.find((e) => e.id === urna.eleicao); }
+function renderSelecao() {
+  const abertas = S.eleicoes.filter((e) => e.fase === "votacao");
+  if (!abertas.find((e) => e.id === urna.eleicao)) {
+    const livre = abertas.find((e) => !e.meu_voto) || abertas[0];
+    if (urna.eleicao !== (livre && livre.id)) { urna.digitos = ""; urna.branco = false; }
+    urna.eleicao = livre ? livre.id : null;
+  }
+  pintar("selEleicao", abertas.length
+    ? abertas.map((e) => `<option value="${esc(e.id)}" ${e.id === urna.eleicao ? "selected" : ""}>${esc(e.titulo)}${e.meu_voto ? " ✓ votei" : ""}</option>`).join("")
+    : `<option value="">nenhuma eleição em votação</option>`);
+}
+$("selEleicao").addEventListener("change", (e) => { urna.eleicao = e.target.value; urna.digitos = ""; urna.branco = false; renderUrna(); });
+
+function renderUrna() {
+  const e = eleicaoDaUrna();
+  let html, travada = true;
+  if (!S.no.eleitor) {
+    html = `<div class="rot">Urna indisponível</div><div class="titulo-el">${S.no.mesario ? "Mesários não votam" : "Este nó não está cadastrado"}</div>
+            <div class="instr">${S.no.mesario ? "Mesários só validam e produzem blocos." : "Peça a um mesário para cadastrar sua chave pública:<br><span class='mono' style='word-break:break-all'>" + esc(S.no.pubkey) + "</span>"}</div>`;
+  } else if (!e) {
+    html = `<div class="rot">Aguardando</div><div class="titulo-el">Nenhuma eleição em votação</div><div class="instr">Crie uma eleição ao lado, ou espere um bot criar.</div>`;
+  } else if (e.meu_voto) {
+    html = `<div class="rot">${esc(e.titulo)}</div><div class="nome-chapa">FIM</div><div>Seu voto foi registrado.</div>
+            <div class="instr">A urna fica travada: cada eleitor vota uma vez por eleição.</div>`;
+  } else {
+    travada = urna.enviando;
+    const chapa = e.chapas.find((c) => c.numero === urna.digitos);
+    let nome = "", cls = "";
+    if (urna.branco) { nome = "VOTO EM BRANCO"; cls = "branco"; }
+    else if (urna.digitos.length === 2) { nome = chapa ? chapa.nome : "VOTO NULO"; cls = chapa ? "" : "nulo"; }
+    const casas = urna.branco ? "" : [0, 1].map((i) => `<span class="${i === urna.digitos.length ? "cursor" : ""}">${esc(urna.digitos[i] || "")}</span>`).join("");
+    html = `<div class="rot">Eleição</div><div class="titulo-el">${esc(e.titulo)}</div>
+      <div class="rot">Número</div><div class="digitos">${casas}</div>
+      <div class="nome-chapa ${cls}">${esc(nome)}</div>
+      <div class="suave" style="font-size:12px">${e.chapas.map((c) => `${esc(c.numero)} · ${esc(c.nome)}`).join(" &nbsp; ")}</div>
+      <div class="instr">${urna.enviando ? "Enviando…" : "Digite 2 dígitos, ou BRANCO. Aperte CONFIRMA para votar, ou CORRIGE para apagar."}</div>`;
+  }
+  pintar("tela", html);
+  document.querySelectorAll("#teclado button").forEach((b) => (b.disabled = travada));
+  renderComprovante();
+}
+function renderComprovante() {
+  const e = eleicaoDaUrna() || S.eleicoes.find((x) => x.meu_voto && x.fase !== "encerrada");
+  if (!e || !e.meu_voto) return pintar("comprovante", "");
+  const v = e.meu_voto;
+  pintar("comprovante", `<div class="comprovante"><div style="font-weight:700;margin-bottom:4px">🧾 Comprovante · ${esc(e.titulo)}</div>
+    <div>Transação: <span class="mono">${esc(curto(v.tx, 24))}</span></div>
+    <div>${v.bloco ? `<b>Confirmado no bloco #${v.bloco}</b>` : "⏳ Na mempool, esperando um mesário incluir num bloco…"}</div>
+    <div>${v.revelado ? "🔓 Voto revelado e contado." : e.fase === "revelacao" ? "🔓 Revelando automaticamente…" : "🔒 Escolha secreta até a fase de revelação."}</div>
+    <div class="fraco" style="font-size:11px;margin-top:4px">O comprovante mostra que você votou, não em quem.</div></div>`);
+}
+$("teclado").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button");
+  if (!b || b.disabled) return;
+  const e = eleicaoDaUrna();
+  if (!e || e.meu_voto) return;
+  if (b.dataset.d !== undefined) { if (!urna.branco && urna.digitos.length < 2) urna.digitos += b.dataset.d; }
+  else if (b.dataset.a === "corrige") { urna.digitos = ""; urna.branco = false; }
+  else if (b.dataset.a === "branco") { urna.digitos = ""; urna.branco = true; }
+  else if (b.dataset.a === "confirma") {
+    if (!urna.branco && urna.digitos.length !== 2) return toast("Digite os 2 dígitos ou aperte BRANCO.", true);
+    urna.enviando = true; renderUrna();
+    const r = await post("/api/votar", { eleicao_id: e.id, escolha: urna.branco ? "BR" : urna.digitos });
+    urna.enviando = false; urna.digitos = ""; urna.branco = false;
+    if (r.ok) { toast("Voto enviado. Só o compromisso (hash) foi para a rede."); await atualizar(); }
+    else toast("Voto recusado: " + r.motivo, true);
+  }
+  renderUrna();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input,select,textarea") || $("fundoModal").classList.contains("aberto")) return;
+  const alvo = /^[0-9]$/.test(e.key) ? `[data-d="${e.key}"]` : e.key === "Enter" ? '[data-a="confirma"]' : e.key === "Backspace" ? '[data-a="corrige"]' : null;
+  if (alvo) { const b = document.querySelector("#teclado " + alvo); if (b) b.click(); }
+});
+
+// ------------------------------------------------------------------ eleições
+function corChapa(i) { return i === 0 ? "var(--chapaA)" : "var(--chapaB)"; }
+function renderEleicoes() {
+  if (!S.eleicoes.length) return pintar("eleicoes", `<div class="vazio">Nenhuma eleição ainda.</div>`);
+  pintar("eleicoes", S.eleicoes.slice(0, 6).map((e) => {
+    const total = S.params.votacao_blocos + S.params.revelacao_blocos;
+    const feito = Math.min(total, S.altura - e.altura);
+    const cor = e.fase === "votacao" ? "var(--ok)" : e.fase === "revelacao" ? "var(--alerta)" : "var(--fraco)";
+    let info;
+    if (e.fase === "votacao") info = `<b>${e.votantes}</b> votaram · faltam <b>${e.blocos_restantes}</b> blocos (~${e.segundos_restantes}s) para fechar a votação`;
+    else if (e.fase === "revelacao") info = `<b>${e.revelados}</b> de ${e.votantes} votos revelados · faltam <b>${e.blocos_restantes}</b> blocos (~${e.segundos_restantes}s)`;
+    else info = `${e.votantes} votantes · encerrada no bloco #${e.fim_revelacao}`;
+    let resultado = "";
+    if (e.apuracao) {
+      const a = e.apuracao;
+      const linhas = e.chapas.map((c, i) => [`${c.numero} · ${c.nome}`, a.votos[c.numero], corChapa(i)])
+        .concat([["Brancos", a.brancos, "var(--branco)"], ["Nulos", a.nulos, "var(--nulo)"], ["Não revelados", a.nao_revelados, "var(--naorev)"]]);
+      const max = Math.max(1, ...linhas.map((l) => l[1]));
+      const venc = e.chapas.find((c) => c.numero === a.vencedora);
+      resultado = `<div class="resultado" role="img" aria-label="Resultado: ${esc(linhas.map((l) => l[0] + " " + l[1]).join(", "))}">
+        ${linhas.map(([r, n, c]) => `<div class="res-linha" title="${esc(r)}: ${n} voto(s)"><span class="rot">${esc(r)}</span><div class="trilho"><i style="width:${(n / max) * 100}%;background:${c}"></i></div><b>${n}</b></div>`).join("")}
+        <div class="vencedora">${venc ? "🏆 Vence " + esc(venc.nome) : "⚖️ Empate entre as chapas"}</div></div>`;
+    } else if (e.fase === "votacao") {
+      resultado = `<div class="nota">Resultado parcial oculto: durante a votação só existem compromissos (hashes). Ninguém, nem os mesários, sabe em quem cada um votou.</div>`;
+    }
+    return `<div class="eleicao"><div class="cab"><span class="t">${esc(e.titulo)}</span><span class="selo ${e.fase}">${NOME_FASE[e.fase]}</span></div>
+      <div class="chapas">${e.chapas.map((c, i) => `<span class="chapa"><i style="background:${corChapa(i)}"></i>${esc(c.numero)} · ${esc(c.nome)}</span>`).join("")}
+      <span class="fraco" style="font-size:12px">criada por ${esc(e.criador)} no bloco #${e.altura}</span></div>
+      <div class="progresso"><i style="width:${(feito / total) * 100}%;background:${cor}"></i></div>
+      <div style="font-size:12px" class="suave">${info}${e.meu_voto ? " · ✓ você votou" : ""}</div>${resultado}</div>`;
+  }).join(""));
+}
+$("formEleicao").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const r = await post("/api/criar_eleicao", { titulo: f.get("titulo").trim(), chapas: [
+    { nome: f.get("n1").trim(), numero: f.get("d1") }, { nome: f.get("n2").trim(), numero: f.get("d2") }] });
+  if (r.ok) { toast("Eleição enviada. Ela abre quando entrar num bloco."); ev.target.reset(); $("detCriar").open = false; }
+  else toast("Recusada: " + r.motivo, true);
+});
+$("formCadastro").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = new FormData(ev.target);
+  const r = await post("/api/cadastrar_eleitor", { pubkey: f.get("pubkey").trim(), nome: f.get("nome").trim(), matricula: f.get("matricula").trim() });
+  if (r.ok) { toast("Cadastro enviado para a rede."); ev.target.reset(); } else toast("Recusado: " + r.motivo, true);
+});
+
+// ------------------------------------------------------------------- rodízio
+function sigla(nome) { const m = nome.match(/(\d+)$/); return m ? "M" + m[1] : nome.slice(0, 2); }
+function renderRodizio() {
+  const ic = { produzido: "✓", perdido: "✗", suspeito: "⚠", aguardando: "", sem_rede: "" };
+  pintar("rodizio", S.slots.map((s) => `<div class="slot ${s.status}${s.atual ? " atual" : ""}" title="Slot ${s.slot}: vez de ${esc(s.lider)}${s.altura ? " → bloco #" + s.altura : ""} (${s.status.replace("_", " ")})">
+    <div class="n">${s.slot}</div><div class="q">${esc(sigla(s.lider))}</div><div class="ic">${s.atual ? "⏱" : ic[s.status]}</div></div>`).join(""));
+  pintar("mesarios", S.mesarios.map((m) => `<div class="mesario${m.nome === S.vez ? " vez" : ""}${m.suspeito ? " suspeito" : ""}">
+    <b>${esc(m.nome)}</b>${m.nome === S.vez ? ' <span style="color:var(--acento)">● vez dele</span>' : ""}
+    <div class="suave">${m.produzidos} blocos · ${m.perdidos} slots perdidos</div>${m.suspeito ? '<div style="color:var(--alerta)">⚠ suspeito de equivocação</div>' : ""}</div>`).join(""));
+}
+
+// ---------------------------------------------------------------- blockchain
+let ultimaAltura = 0;
+function renderCadeia() {
+  const novo = S.altura;
+  const html = S.blocos.slice(-14).map((b, i) => `${i ? '<div class="elo"></div>' : ""}<div class="bloco${b.height === novo && novo !== ultimaAltura ? " novo" : ""}" data-hash="${b.hash}">
+    <div class="h">#${b.height}</div><div class="hx">${b.hash.slice(0, 10)}</div>
+    <div class="p">${esc(b.proposer)} · slot ${b.slot === -1 ? "–" : b.slot}</div>
+    <div class="tx">${b.n_tx ? `📨 ${b.n_tx} tx` : '<span class="fraco">vazio</span>'}</div></div>`).join("");
+  if (cache.cadeia !== html) { pintar("cadeia", html); requestAnimationFrame(() => ($("cadeia").scrollLeft = $("cadeia").scrollWidth)); }
+  ultimaAltura = novo;
+}
+$("cadeia").addEventListener("click", async (e) => {
+  const el = e.target.closest(".bloco");
+  if (!el) return;
+  const r = await (await fetch("/api/bloco?hash=" + el.dataset.hash)).json();
+  if (!r.bloco) return toast("Bloco não encontrado", true);
+  const b = r.bloco;
+  const cab = { height: b.height, prev: b.prev, slot: b.slot, ts: b.ts, proposer: b.proposer, txroot: b.txroot };
+  window._blocoAberto = { bloco: b, hash: r.hash };
+  abrirModal(`<h3>Bloco #${b.height}</h3><div class="suave">produzido por ${esc(r.proposer_nome)} ${b.height ? "· " + hora(b.ts) : ""}</div>
+    <dl class="campo">
+      <dt>hash</dt><dd style="color:var(--acento)">${esc(r.hash)}</dd>
+      <dt>prev</dt><dd>${esc(b.prev)}</dd>
+      <dt>slot</dt><dd>${b.slot}</dd><dt>ts</dt><dd>${b.ts}</dd>
+      <dt>proposer</dt><dd>${esc(b.proposer)}</dd>
+      <dt>txroot</dt><dd>${esc(b.txroot)}</dd>
+      <dt>assinatura</dt><dd>${esc(b.sig) || "–"}</dd></dl>
+    ${b.height ? `<button class="btn prim" onclick="recalcular()">🔍 Recalcular SHA-256 no navegador</button><div id="verif"></div>` : '<p class="nota">O gênese é o bloco 0: o hash dele é o do genesis.json, que todos os nós leem.</p>'}
+    <h3 style="margin-top:16px;font-size:15px">Cabeçalho canônico (é isto que vira hash)</h3><pre>${esc(canonico(cab))}</pre>
+    <h3 style="font-size:15px">Transações (${b.txs.length})</h3>
+    ${b.txs.length ? b.txs.map((t) => `<pre>${esc(JSON.stringify(t, null, 2))}</pre>`).join("") : '<p class="suave">Bloco vazio: o mesário produziu mesmo assim, para o tempo da eleição andar.</p>'}`);
+});
+// Mesma serialização do Python: chaves ordenadas, sem espaços.
+function canonico(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonico).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canonico(v[k])).join(",") + "}";
+  return JSON.stringify(v);
+}
+async function sha256(txt) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function recalcular() {
+  const { bloco: b, hash } = window._blocoAberto;
+  if (!window.crypto || !crypto.subtle) return ($("verif").innerHTML = '<div class="verificacao falha">Este navegador só libera crypto.subtle em http://localhost. Abra o painel por localhost.</div>');
+  const h = await sha256(canonico({ height: b.height, prev: b.prev, slot: b.slot, ts: b.ts, proposer: b.proposer, txroot: b.txroot }));
+  const raiz = await sha256(canonico(b.txs));
+  $("verif").innerHTML = `<div class="verificacao ${h === hash ? "ok" : "falha"}">${h === hash ? "✅" : "❌"} SHA-256 do cabeçalho: <span class="mono">${h}</span><br>${h === hash ? "Igual ao hash informado pelo nó." : "Diferente do hash informado!"}</div>
+    <div class="verificacao ${raiz === b.txroot ? "ok" : "falha"}">${raiz === b.txroot ? "✅" : "❌"} SHA-256 das transações: <span class="mono">${raiz}</span><br>${raiz === b.txroot ? "Igual ao txroot: as transações não foram alteradas." : "Diferente do txroot!"}</div>
+    <p class="suave" style="font-size:12px">A assinatura Ed25519 do mesário sobre esse hash é conferida por cada nó antes de aceitar o bloco.</p>`;
+}
+
+// ------------------------------------------------------------------- eventos
+let filtro = "todos";
+$("filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  filtro = b.dataset.f; document.querySelectorAll("#filtros button").forEach((x) => x.classList.toggle("on", x === b)); renderEventos();
+});
+function renderEventos() {
+  const lista = S.eventos.filter((ev) => filtro === "todos" || (EXPLICA[ev.kind] || [])[2] === filtro).slice(0, 80);
+  pintar("eventos", lista.length ? lista.map((ev) => {
+    const [ic, tom] = EXPLICA[ev.kind] || ["•", ""];
+    return `<div class="ev ${tom}" data-n="${ev.n}"><span class="i">${ic}</span><div><div class="m">${esc(ev.msg)}</div><div class="k">${esc(ev.kind)}</div></div><time>${hora(ev.ts)}</time></div>`;
+  }).join("") : `<div class="vazio">Nada por aqui ainda.</div>`);
+}
+$("eventos").addEventListener("click", (e) => {
+  const el = e.target.closest(".ev"); if (!el) return;
+  const ev = S.eventos.find((x) => String(x.n) === el.dataset.n); if (!ev) return;
+  const [ic, , grupo, texto] = EXPLICA[ev.kind] || ["•", "", "", "Evento do nó."];
+  let extra = "";
+  if (ev.dados && ev.dados.provas) extra = `<h3 style="font-size:15px;margin-top:14px">Provas (dois blocos assinados pelo mesmo mesário no mesmo slot)</h3>` +
+    ev.dados.provas.map((p) => `<pre>altura ${p.height} · slot ${p.slot} · ts ${p.ts}\nhash ${esc(p.hash)}\nsig  ${esc(p.sig)}</pre>`).join("");
+  abrirModal(`<h3>${ic} ${esc(ev.kind)}</h3><div class="suave">${hora(ev.ts)} · ${GRUPO_NOME[grupo] || ""}</div>
+    <p><b>${esc(ev.msg)}</b></p><div class="conceito"><p style="margin:0">${texto}</p></div>${extra}`);
+});
+
+// ------------------------------------------- métricas, vizinhos e mempool
+function fmt(v, casas, suf) { return v === null || v === undefined ? "–" : v.toFixed(casas) + suf; }
+function renderLaterais() {
+  const m = S.metricas;
+  const itens = [
+    [fmt(m.tempo_medio_bloco, 1, " s"), `tempo médio entre blocos (slot = ${S.slot_s} s)`],
+    [m.slots_perdidos, "slots perdidos"],
+    [fmt(m.latencia_voto, 1, " s"), "latência média de confirmação de voto"],
+    [m.tx_min.toFixed(1), "transações por minuto (últimos 2 min)"],
+    [m.reorgs, "reorganizações"],
+    [`${m.gossip_enviadas} / ${m.gossip_recebidas}`, "mensagens de gossip enviadas / recebidas"],
+  ];
+  pintar("metricas", itens.map(([v, r]) => `<div class="metrica"><b>${v}</b><span>${r}</span></div>`).join(""));
+  pintar("vizinhos", S.vizinhos.length ? S.vizinhos.map((v) => {
+    const st = v.particionado ? ["var(--alerta)", "partição"] : v.vivo ? ["var(--ok)", "vivo"] : v.altura === null ? ["var(--fraco)", "nunca respondeu"] : ["var(--erro)", "caído"];
+    return `<tr><td title="${esc(v.url)}">${esc(v.nome)}</td><td><span class="ponto" style="background:${st[0]}"></span>${st[1]}</td><td class="num">${v.altura ?? "–"}</td><td class="num">${v.rtt !== null && v.vivo ? v.rtt + " ms" : "–"}</td></tr>`;
+  }).join("") : `<tr><td colspan="4" class="vazio">sem vizinhos</td></tr>`);
+  $("mpTotal").textContent = `(${S.mempool_total})`;
+  pintar("mempool", S.mempool.length ? S.mempool.map((t) => `<tr><td>${esc(t.type)}</td><td>${esc(t.de)}</td><td class="mono">${t.id.slice(0, 8)}</td><td class="num">${t.idade}s</td></tr>`).join("")
+    : `<tr><td colspan="4" class="vazio">vazia: tudo já entrou em blocos</td></tr>`);
+}
+
+// -------------------------------------------------------------- demonstração
+function renderDemo() {
+  $("btnPausa").textContent = S.no.pausado ? "▶️ Retomar este nó" : "⏸️ Pausar este nó";
+  $("btnPausa").className = "btn" + (S.no.pausado ? " prim" : " perigo");
+  if (document.activeElement !== $("latencia")) { $("latencia").value = S.demo.latencia_ms; $("latValor").textContent = S.demo.latencia_ms + " ms"; }
+  const conhecidos = S.vizinhos.filter((v) => v.id);
+  pintar("particao", conhecidos.map((v) => `<label class="check"><input type="checkbox" data-id="${esc(v.id)}" ${S.demo.particao.includes(v.id) ? "checked" : ""}> ${esc(v.nome)}</label>`).join("") || '<p class="vazio">Sem vizinhos conhecidos.</p>');
+  const opcoes = `<option value="">ninguém</option>` + S.eleitores.map((e) => `<option value="${esc(e.id)}" ${S.demo.censurados.includes(e.id) ? "selected" : ""}>${esc(e.nome)}</option>`).join("");
+  if (document.activeElement !== $("selCensura")) pintar("selCensura", opcoes);
+  const eq = document.querySelector('[data-adm="equivocar"]');
+  eq.textContent = S.demo.equivocar_armado ? "⏳ Equivocação armada (esperando minha vez)" : "Equivocar na próxima vez";
+}
+async function admin(corpo) {
+  const r = await post("/api/admin", corpo);
+  if (!r.ok) return toast(r.motivo, true);
+  if (r.aviso) toast(r.aviso);
+  if (r.respostas) pintar("respostas", `<div class="suave">Respostas dos vizinhos:</div>` + (r.respostas.map((x) =>
+    `<div class="${x.ok ? "sim" : "nao"}"><b>${esc(x.no)}</b>: ${x.ok ? "aceitou" : "recusou"}${x.motivo ? " · " + esc(x.motivo) : ""}</div>`).join("") || "<div>nenhum vizinho vivo</div>"));
+  atualizar();
+}
+$("btnPausa").addEventListener("click", () => admin({ acao: S.no.pausado ? "retomar" : "pausar" }));
+$("latencia").addEventListener("input", (e) => ($("latValor").textContent = e.target.value + " ms"));
+$("latencia").addEventListener("change", (e) => admin({ acao: "latencia", ms: Number(e.target.value) }));
+$("particao").addEventListener("change", () => admin({ acao: "particao", ids: [...document.querySelectorAll("#particao input:checked")].map((c) => c.dataset.id) }));
+$("btnIsolar").addEventListener("click", () => admin({ acao: "particao", ids: S.vizinhos.filter((v) => v.id).map((v) => v.id) }));
+$("btnJuntar").addEventListener("click", () => admin({ acao: "particao", ids: [] }));
+$("selCensura").addEventListener("change", (e) => admin({ acao: "censurar", enderecos: e.target.value ? [e.target.value] : [] }));
+document.querySelectorAll("[data-adm]").forEach((b) => b.addEventListener("click", () => admin({ acao: b.dataset.adm })));
+
+// --------------------------------------------------------------------- ciclo
+async function atualizar() {
+  try {
+    S = await (await fetch("/api/state", { cache: "no-store" })).json();
+    $("conexao").textContent = "";
+  } catch (e) { $("conexao").textContent = "⚠ sem conexão com o nó"; return; }
+  renderTopo(); renderSelecao(); renderUrna(); renderEleicoes(); renderRodizio();
+  renderCadeia(); renderEventos(); renderLaterais(); renderDemo();
+}
+atualizar();
+setInterval(atualizar, 1000);
+</script>
+</body>
+</html>
